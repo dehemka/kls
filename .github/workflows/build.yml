@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # créer la Release quand un tag est poussé
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Le tag doit correspondre à la version de package.json
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="v$(jq -r .version package.json)"
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME mais package.json indique $version"
+            exit 1
+          fi
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Tests du backend
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Build et zip
+        run: ./package.sh
+
+      - name: Vérification des types
+        run: pnpm typecheck
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: keyboard-layout-switcher
+          path: out/keyboard-layout-switcher.zip
+
+      - name: Publier la Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "$GITHUB_REF_NAME" out/keyboard-layout-switcher.zip
+          --title "$GITHUB_REF_NAME" --generate-notes

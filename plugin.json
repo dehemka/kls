@@ -1,0 +1,16 @@
+{
+  "name": "Keyboard Layout Switcher",
+  "author": "dehemka",
+  "flags": [],
+  "api_version": 1,
+  "publish": {
+    "tags": [
+      "keyboard",
+      "layout",
+      "azerty",
+      "qwerty"
+    ],
+    "description": "Change la disposition (AZERTY, QWERTY…) des claviers externes en mode Gaming, à chaud, avec une disposition mémorisée par clavier.",
+    "image": "https://opengraph.githubassets.com/1/SteamDeckHomebrew/PluginLoader"
+  }
+}
